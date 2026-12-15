@@ -1,0 +1,90 @@
+[
+  {
+    "query": "刚接手这个仓库，帮我快速摸底项目结构、核心入口和高扇入热点模块",
+    "should_trigger": true
+  },
+  {
+    "query": "查一下源码里哪些地方用到了 18765 端口，顺着调用链往上找出所有上游调用方",
+    "should_trigger": true
+  },
+  {
+    "query": "我刚改完 parser 模块，用 codebase-memory 评估一下这次 git diff 的改动影响面和上游测试风险",
+    "should_trigger": true
+  },
+  {
+    "query": "核验 browser-bridge 是否还残留旧 MCP 链路，顺便检查模块循环依赖和目录层级过深的问题",
+    "should_trigger": true
+  },
+  {
+    "query": "对 src/ 做一次全量图谱体检，扫描死代码、孤立节点、地狱回调候选和相似函数",
+    "should_trigger": true
+  },
+  {
+    "query": "扫描执行器函数里缺失入参校验以及依赖 timeout 被动等待的反模式",
+    "should_trigger": true
+  },
+  {
+    "query": "扫描前端源码的 i18n 覆盖率、CSS 变量覆盖率和 text_zh/text_en 混杂情况",
+    "should_trigger": true
+  },
+  {
+    "query": "追踪外部 HTTP 接口到 SQL/命令执行敏感 Sink 的调用路径，核查鉴权和入参信任边界",
+    "should_trigger": true
+  },
+  {
+    "query": "找出项目里高扇入、高复杂度但没有被任何测试调用的核心函数",
+    "should_trigger": true
+  },
+  {
+    "query": "对整个仓库做一次全面只读体检，先给我确认下要跑哪些架构、安全和测试缺口场景，然后并发检索汇总",
+    "should_trigger": true
+  },
+  {
+    "query": "把 utils.py 第 42 行的拼写错误 timeout_sec 改一下",
+    "should_trigger": false
+  },
+  {
+    "query": "解释一下 Python asyncio.gather 和 asyncio.wait 的区别",
+    "should_trigger": false
+  },
+  {
+    "query": "帮我把这份 PRD 文档里的逻辑漏洞和缺失章节做一次 md-review",
+    "should_trigger": false
+  },
+  {
+    "query": "直接帮我删除 src/legacy/old_adapter.py 里没用到的旧函数并提交代码",
+    "should_trigger": false
+  },
+  {
+    "query": "对 main 分支以来当前 PR 的改动做双轴代码评审（代码规范 + Spec 需求对齐）",
+    "should_trigger": false
+  },
+  {
+    "query": "重构 src/orders/service.py，把里面的嵌套条件拆成更小的策略类",
+    "should_trigger": false
+  },
+  {
+    "query": "用 TDD 红绿重构流程给新加的折扣计算模块写单元测试并实现功能",
+    "should_trigger": false
+  },
+  {
+    "query": "帮我调研一下目前 Python 生态里有哪些轻量级图数据库或知识图谱选型可以替代自研",
+    "should_trigger": false
+  },
+  {
+    "query": "创建一个新的技能目录和 SKILL.md，并用 evals 验证触发准确率",
+    "should_trigger": false
+  },
+  {
+    "query": "运行 pytest tests/unit/ 并把报错堆栈里的 KeyError 修掉",
+    "should_trigger": false
+  },
+  {
+    "query": "扫描一下项目里所有输入框控件的覆盖情况",
+    "should_trigger": true
+  },
+  {
+    "query": "帮我审查 docs/adr/0001.md 这份 ADR 的逻辑漏洞和缺失章节",
+    "should_trigger": false
+  }
+]

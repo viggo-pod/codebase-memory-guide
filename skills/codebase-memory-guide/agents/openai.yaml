@@ -1,0 +1,6 @@
+interface:
+  display_name: "Codebase Memory Guide"
+  short_description: "Read-only graph-first code intelligence: prompt-quality gate, 10 inspection scenarios, 11 action handoffs"
+  default_prompt: "Use $codebase-memory-guide to scout repos or inspect codebase architecture, call chains, impact, coverage, security boundaries, test gaps, doc drift, or code smells; vague prompts are clarified first and document-quality requests are routed to md-review."
+policy:
+  allow_implicit_invocation: true

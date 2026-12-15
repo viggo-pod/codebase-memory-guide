@@ -1,0 +1,5 @@
+.card {
+  color: #ff00aa;
+  border-color: #123456;
+  background: var(--card-bg);
+}

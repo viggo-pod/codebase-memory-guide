@@ -1,0 +1,9 @@
+:root {
+  --surface-bg: #ffffff;
+  --text-primary: #111827;
+}
+
+.panel {
+  background: var(--surface-bg);
+  color: var(--text-primary);
+}

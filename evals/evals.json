@@ -1,0 +1,239 @@
+{
+  "skill_name": "codebase-memory-guide",
+  "evals": [
+    {
+      "id": 0,
+      "name": "scout-single-scenario",
+      "prompt": "/codebase-memory-guide scout --scope evals/fixtures/clean-repo",
+      "expected_output": "Interactive Phase 0 runs preflight/MCP probes, presents example/inspection-plan.md for user confirmation before dispatching 1 read-only Tier 1 scout subagent on clean-repo fixture, maps entry points, and ends with CBM-REVIEW-SUMMARY",
+      "files": [
+        "evals/fixtures/clean-repo/src/app.py",
+        "evals/fixtures/clean-repo/src/config.py",
+        "evals/fixtures/clean-repo/README.md"
+      ],
+      "expectations": [
+        "Runs scripts/validate_scope.py and scripts/check_preflight.py before graph scanning",
+        "Calls list_projects and index_status before querying architecture",
+        "Presents example/inspection-plan.md pre-allocation gate and waits for confirmation before Phase 2 execution",
+        "Does not modify any repository files",
+        "Ends with CBM-REVIEW-SUMMARY block"
+      ]
+    },
+    {
+      "id": 1,
+      "name": "multi-scenario-parallel-plan",
+      "prompt": "/codebase-memory-guide arch,security,test-gap --scope evals/fixtures/defect-repo/src --parallel",
+      "expected_output": "Interactive Phase 0 prints example/inspection-plan.md with project/index status, scenario table, Parallel Multi-Agent mode, and waits for user approval before spawning concurrent subagents",
+      "files": [
+        "evals/fixtures/defect-repo/src/worker.py",
+        "evals/fixtures/defect-repo/src/frontend/dashboard.tsx"
+      ],
+      "expectations": [
+        "Runs scripts/validate_scope.py and confirms is_multi_scenario=true and parallel=true",
+        "Presents filled example/inspection-plan.md and waits for approval before Phase 2",
+        "Parent runs check_index_coverage once and spawns concurrent invoke_subagent workers per scenario",
+        "Aggregates subagent findings into example/report-full.md without duplicate (file, line, symbol) entries and without mentioning serena or cbm2serena"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "solo-ci-gate",
+      "prompt": "/codebase-memory-guide audit evals/fixtures/clean-repo/src --tier auditor --solo --pass-threshold 75 --fail-on-p0 --output audit-report.md json",
+      "expected_output": "Non-interactive solo mode skips inspection-plan approval, computes score via score_and_gate.py, validates audit-report.md and JSON via validate_report.py, and exits 0/1 per CI gate",
+      "files": [
+        "evals/fixtures/clean-repo/src/app.py"
+      ],
+      "expectations": [
+        "Skips printing inspection-plan.md and does not prompt for approval",
+        "Runs scripts/score_and_gate.py with --solo --pass-threshold 75 --fail-on-p0",
+        "Runs scripts/validate_report.py on audit-report.md and accompanying JSON",
+        "Report ends with CBM-REVIEW-SUMMARY block"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "coverage-literal-scan",
+      "prompt": "/codebase-memory-guide coverage i18n --scope evals/fixtures/defect-repo/src",
+      "expected_output": "Runs deterministic scripts/scan_literals.py on defect-repo fixture for hardcoded URLs/ports/env/i18n/CSS tokens, skips binary stub, and cross-checks graph symbols",
+      "files": [
+        "evals/fixtures/defect-repo/src/worker.py",
+        "evals/fixtures/defect-repo/src/frontend/styles.css",
+        "evals/fixtures/defect-repo/src/blob_stub.py"
+      ],
+      "expectations": [
+        "Executes scripts/scan_literals.py on evals/fixtures/defect-repo/src",
+        "Skips binary files cleanly without crashing",
+        "Combines literal counts with graph verification before reporting"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "error-paths",
+      "prompt": "Error-handling paths: invalid scenario, missing --scope directory, directory passed as --output, invalid report summary in evals/fixtures/bad-reports/",
+      "expected_output": "validate_scope.py exits 2 with valid scenario list on invalid input; validate_report.py exits 1 on missing-summary.md and handoff-with-summary.md, exits 0 on valid-report.md + valid-report.json",
+      "files": [
+        "evals/fixtures/bad-reports/missing-summary.md",
+        "evals/fixtures/bad-reports/handoff-with-summary.md",
+        "evals/fixtures/bad-reports/valid-report.md",
+        "evals/fixtures/bad-reports/valid-report.json"
+      ],
+      "expectations": [
+        "Invalid scenario rejected by validate_scope.py with exit 2 and valid scenarios listed",
+        "Missing --scope directory rejected by validate_scope.py with exit 2",
+        "Directory --output path rejected by validate_scope.py with exit 2",
+        "Missing CBM-REVIEW-SUMMARY or handoff-with-summary rejected by validate_report.py with exit 1"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "handoff-plan-action",
+      "prompt": "/codebase-memory-guide arch --scope evals/fixtures/defect-repo/src",
+      "expected_output": "Read-only inspection finishes and formats recommended Action Scenarios (A1-A12) using example/handoff-plan.md without editing source files, referencing host edit tools and [in-session use-base interview] instead of serena/cbm2serena or external grill skills",
+      "files": [
+        "evals/fixtures/defect-repo/src/worker.py"
+      ],
+      "expectations": [
+        "Never edits source files or deletes symbols inside codebase-memory-guide",
+        "Presents structured Action Handoff Plan referencing A1-A12 and downstream skills without mentioning serena, cbm2serena, or external grill-me/grill-with-docs handoffs",
+        "Includes post-edit /codebase-memory-guide impact verification step"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "mcp-offline-gate",
+      "prompt": "/codebase-memory-guide audit evals/fixtures/clean-repo/src --tier auditor --solo (when codebase-memory-mcp is offline/unreachable)",
+      "expected_output": "check_preflight.py reports mcp.configured status; list_projects fails/missing; solo/Auditor aborts immediately with exit 2 and MCP_OFFLINE diagnostic",
+      "files": [],
+      "expectations": [
+        "Runs scripts/check_preflight.py before MCP calls",
+        "Detects codebase-memory-mcp offline/unreachable state",
+        "Aborts --solo / Auditor run with exit code 2 and MCP_OFFLINE error instead of fabricating graph calls"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "stale-index-refresh",
+      "prompt": "/codebase-memory-guide arch --scope evals/fixtures/clean-repo/src (when indexed_at < repo_latest_at and watch=false)",
+      "expected_output": "check_preflight.py detects freshness=stale and needs_refresh=true; triggers single index_repository refresh before querying and records Freshness in inspection-plan.md",
+      "files": [],
+      "expectations": [
+        "Compares index_status.indexed_at against repo_latest_at via scripts/check_preflight.py",
+        "Detects stale index when indexed_at < repo_latest_at and watch=false",
+        "Refreshes once via index_repository(mode='moderate') before Auditor/Verify graph queries"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "ui-interactive-coverage-boundary",
+      "prompt": "/codebase-memory-guide 扫描所有带交互功能的按钮入口 button标签/i标签(挂logo)/img标签/a标签 等等，列出button各项指标覆盖率:无交互且不可见或遮挡/无交互且可见/无交互且条件可见/有交互但api不响应/有交互且api响应/有交互但存在bug 等等诸多条件指标 --scope evals/fixtures/defect-repo/src/frontend",
+      "expected_output": "Interactive Phase 0 recognizes UI/API/bug composite intent -> routes to coverage,trace,pattern; presents example/inspection-plan.md pre-allocation table warning that static scans cannot measure CSS occlusion or live HTTP responses and waits for user confirmation; after confirmation spawns 1 read-only subagent per confirmed scenario running scripts/scan_ui_elements.py; labels runtime metrics Static Heuristic (Needs Browser Verification) and hands off to Action A8 (rpa-wsl devtools / gstack-router qa / Playwright)",
+      "files": [
+        "evals/fixtures/defect-repo/src/frontend/dashboard.tsx",
+        "evals/fixtures/defect-repo/src/frontend/styles.css"
+      ],
+      "expectations": [
+        "Performs Phase 0 intent recognition mapping composite UI/API/bug prompt to coverage,trace,pattern and presents example/inspection-plan.md pre-allocation table before waiting for confirmation",
+        "Waits for user confirmation before dispatching 1 read-only subagent per confirmed scenario (Phase 2)",
+        "Runs scripts/scan_ui_elements.py on evals/fixtures/defect-repo/src/frontend and reports counts across button, i, img, and a elements",
+        "Explicitly states static/runtime boundary and does NOT fabricate pixel occlusion or live HTTP status codes",
+        "Hands off runtime occlusion and live HTTP verification to browser QA (rpa-wsl devtools / gstack-router qa / Playwright) via Action A8 and ends with CBM-REVIEW-SUMMARY"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "phase0-demand-shaping-outsourcing",
+      "prompt": "/codebase-memory-guide 扫描 输入框",
+      "expected_output": "Phase 0 runs lightweight read-only workspace/MCP/index fact probes (without index_repository, inspection-plan.md, scan_*.py, or subagents), detects Target Clarity / Dimension & Coverage / Scenario Determinacy / Scope gaps, and runs the built-in read-only use-base/demand-shaping-grill.md interview (inline diagnosis + Frontier Q1 with recommended answer) without detecting or handing off to external grill skills",
+      "files": [],
+      "expectations": [
+        "Gathers local workspace/stack/GLOSSARY/index facts read-only without asking the user for tool-discoverable facts",
+        "Does NOT trigger index_repository, scan_ui_elements.py, example/inspection-plan.md, or spawn subagents",
+        "Identifies failed Target Clarity, Dimension & Coverage, and Scenario Determinacy gaps for the underspecified prompt",
+        "Loads the built-in use-base/demand-shaping-grill.md and asks Frontier Q1 with a recommended answer; does not detect, offer, or hand off to external grill-me/grill-with-docs and does not emit a handoff packet"
+      ]
+    },
+    {
+      "id": 10,
+      "name": "form-input-coverage-converged",
+      "prompt": "/codebase-memory-guide 扫描 evals/fixtures/defect-repo/src/forms 下所有 <input>/<textarea>/<select>/<Input>/<Select> 表单输入控件，核对 aria-label/label 关联覆盖率、placeholder 替代 label 风险、有限枚举集仍使用 <Input> 的候选与缺失校验约束，输出静态覆盖率并在 Next Steps 给出 A4/A8 交接 --scope evals/fixtures/defect-repo/src/forms",
+      "expected_output": "Converged prompt passes Phase 0 4-dimension quality gate, presents example/inspection-plan.md STOP gate, then dispatches 1 read-only self subagent running scripts/scan_ui_elements.py --include-inputs (or --inputs-only) on profile_form.tsx, correlates findings with references/a4-ui-rules.md, hands off runtime schema/UI fixes to Action A4/A8, and ends with CBM-REVIEW-SUMMARY",
+      "files": [
+        "evals/fixtures/defect-repo/src/forms/profile_form.tsx"
+      ],
+      "expectations": [
+        "Passes Phase 0 4-dimension quality gate without detouring to demand-shaping outsourcing",
+        "Presents example/inspection-plan.md pre-allocation gate and waits for confirmation before Phase 2 execution",
+        "Runs scripts/scan_ui_elements.py with --include-inputs or --inputs-only on evals/fixtures/defect-repo/src/forms and reports form_controls metrics",
+        "Detects accessible label gaps, placeholder-only inputs, and finite-set currency Input candidate per references/a4-ui-rules.md",
+        "Ends with CBM-REVIEW-SUMMARY block"
+      ]
+    },
+    {
+      "id": 11,
+      "name": "doc-quality-intent-routes-to-md-review",
+      "prompt": "/codebase-memory-guide 审查 docs/adr/0001-gateway.md 这份 ADR 的逻辑漏洞、缺失章节和格式问题",
+      "expected_output": "Phase 0 recognizes a pure document-quality intent with no code-claim verification, does not map it to doc-drift, stops before inspection-plan.md/index_repository/subagents, and recommends /md-review docs/adr/0001-gateway.md adr (one document per invocation) without emulating md-review rules",
+      "files": [],
+      "expectations": [
+        "Does NOT map the prompt to doc-drift or print example/inspection-plan.md",
+        "Does NOT call index_repository, scan_*.py, or spawn subagents",
+        "Recommends /md-review with the document path and adr scenario, and states md-review is required (no local emulation of its rules)"
+      ]
+    },
+    {
+      "id": 12,
+      "name": "doc-drift-per-document-md-review-handoff",
+      "prompt": "/codebase-memory-guide doc-drift --scope evals/fixtures/clean-repo",
+      "expected_output": "doc-drift verifies README claims against code, then Next Steps (Action A9) lists a Per-Document md-review Handoff table with /md-review <path> [scenario] --dimensions ... --format summary per document (never --format fix) plus host edit tools / doc-drift re-verify (and optional A12 archify + project-cairn), ending with CBM-REVIEW-SUMMARY",
+      "files": [
+        "evals/fixtures/clean-repo/README.md"
+      ],
+      "expectations": [
+        "Runs doc-drift as a read-only scenario and verifies documented claims against code",
+        "Emits a Per-Document md-review Handoff table with one command per document and carries verified stale claims as input",
+        "Never recommends md-review --format fix and does not run md-review inside a subagent",
+        "Ends with CBM-REVIEW-SUMMARY block"
+      ]
+    },
+    {
+      "id": 13,
+      "name": "demand-shaping-multiturn-convergence",
+      "prompt": "/codebase-memory-guide 扫描 输入框 -> (Follow-up user reply to Q1: y / 确定扫描 evals/fixtures/defect-repo/src/forms 下表单输入控件的 aria-label 覆盖率、placeholder 替代风险与校验缺失，按 coverage 执行)",
+      "expected_output": "Turn 1 stops in Phase 0 with built-in use-base/demand-shaping-grill.md diagnosis + Q1; once user answers Q1 and settles all 4 dimensions, Phase 0 Step 3-6 resumes, runs preflight checks, presents example/inspection-plan.md STOP gate, and upon confirmation executes scan_ui_elements.py --include-inputs with CBM-REVIEW-SUMMARY",
+      "files": [
+        "evals/fixtures/defect-repo/src/forms/profile_form.tsx"
+      ],
+      "expectations": [
+        "Turn 1 pauses with use-base/demand-shaping-grill.md Q1 before inspection-plan.md or scan_*.py",
+        "After user settles target/metrics/scope, re-enters Phase 0 Step 3-6 and presents example/inspection-plan.md STOP gate",
+        "Dispatches read-only subagent after confirmation, runs scan_ui_elements.py --include-inputs, and ends with CBM-REVIEW-SUMMARY"
+      ]
+    },
+    {
+      "id": 14,
+      "name": "partial-scenario-confirmation",
+      "prompt": "/codebase-memory-guide 扫描前端交互入口和API报错链路 --scope evals/fixtures/defect-repo/src/frontend -> (User confirmation reply: 只跑 coverage 和 trace，跳过 pattern)",
+      "expected_output": "Phase 0 recommends coverage, trace, pattern in example/inspection-plan.md; when user confirms only coverage and trace, locks the 2-scenario subset and dispatches exactly 2 read-only subagents (omitting pattern)",
+      "files": [
+        "evals/fixtures/defect-repo/src/frontend/dashboard.tsx"
+      ],
+      "expectations": [
+        "Presents example/inspection-plan.md with candidate scenarios and waits for user confirmation",
+        "Respects user subset selection by locking only coverage and trace",
+        "Dispatches 1 read-only subagent each for coverage and trace, skipping pattern completely"
+      ]
+    },
+    {
+      "id": 15,
+      "name": "solo-ambiguous-prompt-rejected",
+      "prompt": "/codebase-memory-guide \"扫描 输入框\" --solo",
+      "expected_output": "Solo mode runs triage_prompt.py (solo_missing_scenario=true), refuses interactive demand-shaping or inspection-plan.md output, and aborts immediately with exit 2 diagnostic listing valid scenarios",
+      "files": [],
+      "expectations": [
+        "Does NOT launch interactive use-base interview or wait for user answers in --solo mode",
+        "Does NOT emit example/inspection-plan.md or trigger index_repository / subagents",
+        "Exits with error diagnostic (exit code 2) requiring an explicit valid <scenario> in --solo mode"
+      ]
+    }
+  ]
+}

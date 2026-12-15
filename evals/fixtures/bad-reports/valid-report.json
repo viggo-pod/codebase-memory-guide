@@ -1,0 +1,13 @@
+{
+  "project": "clean-repo",
+  "scenario": "scout",
+  "tier": "scout",
+  "coverage_gaps": [],
+  "counts": {
+    "p0": 0,
+    "p1": 0,
+    "p2": 0
+  },
+  "findings": [],
+  "next_steps": []
+}
